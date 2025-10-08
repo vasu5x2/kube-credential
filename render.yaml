@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: kube-credential-issuance
+    env: node
+    rootDir: services/issuance
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: issuance-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: kube-credential-verification
+    env: node
+    rootDir: services/verification
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ISSUANCE_API_URL
+        fromService:
+          type: web
+          name: kube-credential-issuance
+          envVarKey: RENDER_EXTERNAL_URL
+
