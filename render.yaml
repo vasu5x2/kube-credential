@@ -8,15 +8,13 @@ services:
     startCommand: npm start
     healthCheckPath: /healthz
     autoDeploy: true
-    disk:
-      name: issuance-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
-      - key: DATA_DIR
-        value: /data
       - key: NODE_ENV
         value: production
+      - key: DATA_PROVIDER
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
 
   - type: web
     name: kube-credential-verification
@@ -35,4 +33,3 @@ services:
           type: web
           name: kube-credential-issuance
           envVarKey: RENDER_EXTERNAL_URL
-

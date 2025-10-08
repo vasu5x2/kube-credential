@@ -27,13 +27,14 @@ app.get('/healthz', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.post('/issue', (req, res) => {
+app.post('/issue', async (req, res) => {
   const parse = CredentialSchema.safeParse(req.body);
   if (!parse.success) {
     return res.status(400).json({ error: 'invalid credential', details: parse.error.flatten() });
   }
   const worker = getWorkerId();
-  const { created, record } = issue(parse.data, worker);
+  const result = await Promise.resolve(issue(parse.data, worker) as any);
+  const { created, record } = result;
   if (created) {
     return res.status(201).json({
       status: 'issued',
@@ -47,8 +48,8 @@ app.post('/issue', (req, res) => {
 });
 
 // Optional helper to check existence directly by id
-app.get('/issued/:id', (req, res) => {
-  const found = getIssued(req.params.id);
+app.get('/issued/:id', async (req, res) => {
+  const found = await Promise.resolve(getIssued(req.params.id) as any);
   if (!found) return res.status(404).json({ exists: false });
   return res.json({ exists: true, id: found.id, timestamp: found.timestamp, worker: found.worker });
 });

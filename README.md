@@ -96,15 +96,19 @@ Render + Vercel Deployment
 - Why this setup
   - Frontend on Vercel (static CDN, instant previews)
   - Backends on Render (long-running Node services)
-  - Issuance persists to a Render Disk mounted at `/data`; Verification calls Issuance over HTTP, so no shared disk needed
+  - Free tier note: Disks are not available on free web services, so Issuance uses Postgres instead of local files; Verification calls Issuance over HTTP
 - One-time prep
   - Ensure Node 20 is used (`.nvmrc` provided). Use Node 18+ if you prefer.
+  - Create a free Postgres (Neon or Supabase) and get `DATABASE_URL` (ensure SSL is enabled, e.g., `?sslmode=require`)
 - Deploy backends to Render
   - In Render Dashboard, New → Blueprint → Connect this repo
   - Render reads `render.yaml` and provisions:
-    - Web Service `kube-credential-issuance` (root `services/issuance`) with a Disk at `/data`
+    - Web Service `kube-credential-issuance` (root `services/issuance`) with `DATA_PROVIDER=postgres`
     - Web Service `kube-credential-verification` (root `services/verification`) with `ISSUANCE_API_URL` wired to Issuance’s public URL
   - Both expose `/healthz` and auto-deploy on push
+  - After first deploy, add to Issuance service env vars:
+    - `DATABASE_URL=<your Neon/Supabase connection string>`
+  - Redeploy Issuance; the table will be created automatically
   - Optional: set `CORS_ORIGIN` on both to your frontend domain once it’s live
 - Deploy frontend to Vercel
   - Create a new Vercel project and set Root Directory to `frontend`
